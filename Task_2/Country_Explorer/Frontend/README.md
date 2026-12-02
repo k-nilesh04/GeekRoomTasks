@@ -58,5 +58,5 @@ In your REST Countries API settings, allow the origins you use, such as localhos
 - React
 - Vite
 - JavaScript
-- CSS
+- Tailwind CSS v4
 - REST Countries API v5
