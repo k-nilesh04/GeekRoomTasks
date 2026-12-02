@@ -211,3 +211,44 @@ footer > span, footer > a:last-child { font-family: inherit; letter-spacing: 0; 
   .hero-section { padding-top: 38px; padding-bottom: 32px; }
   .flag-wrap { height: 105px; }
 }
+
+
+/* Fixed glass-style header and subtle 3D lettering */
+.topbar {
+  position: sticky;
+  top: 0;
+  z-index: 100;
+  height: 68px;
+  background: color-mix(in srgb, var(--panel) 78%, transparent);
+  -webkit-backdrop-filter: blur(18px) saturate(150%);
+  backdrop-filter: blur(18px) saturate(150%);
+  box-shadow: 0 5px 24px rgba(20, 35, 60, .06);
+}
+html { scroll-padding-top: 82px; }
+#explore, #insights, #about { scroll-margin-top: 84px; }
+.hero-section { perspective: 900px; }
+.hero-copy h1 {
+  transform: perspective(900px) rotateX(2deg);
+  transform-origin: left bottom;
+  text-shadow: 0 2px 0 rgba(37, 99, 235, .05), 0 10px 24px rgba(25, 55, 100, .08);
+}
+.hero-copy h1 em {
+  color: transparent;
+  background: linear-gradient(115deg, var(--accent) 5%, #83b7e9 48%, #b7d7f4 75%, var(--accent) 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-stroke: .45px rgba(90, 145, 220, .42);
+  text-shadow: 0 1px 0 rgba(255,255,255,.35), 0 7px 18px rgba(37,99,235,.16);
+}
+.stat-card, .insight-card, .about-strip {
+  background: color-mix(in srgb, var(--panel) 88%, transparent);
+  box-shadow: 0 8px 24px rgba(30, 50, 80, .035);
+}
+@media (max-width: 650px) {
+  .topbar { height: 60px; }
+  html { scroll-padding-top: 72px; }
+  #explore, #insights, #about { scroll-margin-top: 72px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .topbar { -webkit-backdrop-filter: none; backdrop-filter: none; }
+}
