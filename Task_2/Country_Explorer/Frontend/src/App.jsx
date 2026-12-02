@@ -1,12 +1,13 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import './App.css';
 
-const API = 'https://restcountries.com/v3.1';
-const FIELDS = 'name,cca3,cca2,capital,region,subregion,population,area,flags,maps,languages,currencies,timezones,continents,borders,independent,landlocked,car,latlng,idd,unMember';
+const API = 'https://api.restcountries.com/countries/v5';
+const API_KEY = import.meta.env.VITE_REST_COUNTRIES_API_KEY;
+const RESPONSE_FIELDS = 'names,codes,capitals,region,subregion,population,area,flag,links,languages,currencies,timezones,continents,borders,landlocked,cars,calling_codes,memberships';
 const number = (value) => new Intl.NumberFormat('en-US').format(value || 0);
 const compact = (value) => new Intl.NumberFormat('en-US', { notation: 'compact', maximumFractionDigits: 1 }).format(value || 0);
 const first = (value) => Array.isArray(value) ? value[0] : value;
-const getLanguages = (country) => Object.values(country.languages || {});
+const getLanguages = (country) => (country.languages || []).map(language => language.english_name || language.english || language.name || language.native_name).filter(Boolean);
 const getCurrency = (country) => {
   const item = Object.values(country.currencies || {})[0];
   return item ? `${item.name} (${item.symbol || '—'})` : '—';
@@ -28,6 +29,34 @@ function Icon({ name }) {
     external: <><path d="M14 3h7v7m0-7-9 9"/><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/></>
   };
   return <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round">{paths[name]}</svg>;
+}
+
+function normalizeCountry(country) {
+  return {
+    name: {
+      common: country.names?.common || 'Unknown country',
+      official: country.names?.official || country.names?.common || '—'
+    },
+    cca3: country.codes?.alpha_3 || country.codes?.alpha_2 || country.names?.common,
+    cca2: country.codes?.alpha_2 || '',
+    capital: (country.capitals || []).map(capital => typeof capital === 'string' ? capital : capital.name).filter(Boolean),
+    region: country.region || 'Other',
+    subregion: country.subregion || '',
+    population: country.population || 0,
+    area: country.area?.kilometers || 0,
+    flags: { svg: country.flag?.url_svg, png: country.flag?.url_png },
+    flagEmoji: country.flag?.emoji || '',
+    maps: { googleMaps: country.links?.google_maps },
+    languages: country.languages || [],
+    currencies: country.currencies || {},
+    timezones: country.timezones || [],
+    continents: country.continents || [],
+    borders: country.borders || [],
+    landlocked: Boolean(country.landlocked),
+    car: { side: country.cars?.driving_side || '—' },
+    callingCodes: country.calling_codes || [],
+    unMember: Boolean(country.memberships?.un ?? country.classification?.un_member)
+  };
 }
 
 function StatCard({ label, value, note, icon }) {
@@ -53,7 +82,7 @@ function DetailModal({ country, onClose, countries }) {
     ['Region', country.region || '—'], ['Subregion', country.subregion || '—'],
     ['Population', number(country.population)], ['Area', `${number(Math.round(country.area || 0))} km²`],
     ['Currency', getCurrency(country)], ['Languages', getLanguages(country).join(', ') || '—'],
-    ['Time zones', (country.timezones || []).join(', ')], ['Calling code', country.idd?.root ? country.idd.root + (country.idd.suffixes || []).slice(0, 3).join(', ') : '—'],
+    ['Time zones', (country.timezones || []).join(', ') || '—'], ['Calling code', country.callingCodes?.length ? country.callingCodes.map(code => `+${code}`).join(', ') : '—'],
     ['Driving side', country.car?.side || '—'], ['UN member', country.unMember ? 'Yes' : 'No']
   ];
   return <div className="modal-backdrop" onMouseDown={e => e.target === e.currentTarget && onClose()}>
@@ -81,15 +110,47 @@ function App() {
   const searchInput = useRef(null);
 
   async function loadCountries() {
-    setLoading(true); setError('');
+    setLoading(true);
+    setError('');
     try {
-      const response = await fetch(`${API}/all?fields=${FIELDS}`);
-      if (!response.ok) throw new Error(`REST Countries returned ${response.status}`);
-      const data = await response.json();
-      setCountries(data.filter(item => item.name?.common).sort((a, b) => a.name.common.localeCompare(b.name.common)));
+      if (!API_KEY) {
+        throw new Error('Add VITE_REST_COUNTRIES_API_KEY to Frontend/.env. See .env.example for the required variable name.');
+      }
+
+      const allRecords = [];
+      let offset = 0;
+      let more = true;
+
+      while (more) {
+        const url = new URL(API);
+        url.searchParams.set('limit', '100');
+        url.searchParams.set('offset', String(offset));
+        url.searchParams.set('response_fields', RESPONSE_FIELDS);
+
+        const response = await fetch(url, {
+          headers: { Authorization: `Bearer ${API_KEY}` }
+        });
+        const payload = await response.json();
+
+        if (!response.ok) {
+          throw new Error(payload.errors?.[0]?.message || `REST Countries returned HTTP ${response.status}`);
+        }
+
+        const page = payload.data?.objects || [];
+        allRecords.push(...page);
+        more = Boolean(payload.data?.meta?.more);
+        offset += page.length;
+
+        if (page.length === 0) more = false;
+      }
+
+      const normalized = allRecords.map(normalizeCountry).filter(country => country.name.common);
+      setCountries(normalized.sort((a, b) => a.name.common.localeCompare(b.name.common)));
     } catch (err) {
-      setError('We could not load country data. Check your connection and try again.');
-    } finally { setLoading(false); }
+      setError(err.message || 'We could not load country data. Check your API key, allowed browser origins, and internet connection.');
+    } finally {
+      setLoading(false);
+    }
   }
 
   useEffect(() => { loadCountries(); }, []);
