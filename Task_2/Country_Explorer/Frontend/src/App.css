@@ -1,3 +1,5 @@
+@reference "./index.css";
+
 @layer components {
   .app-shell { @apply min-h-screen bg-bg text-text; }
 
