@@ -1,8 +1,8 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import './App.css';
 
 const API = 'https://restcountries.com/v3.1';
-const FIELDS = 'name,cca3,cca2,capital,region,subregion,population,area,flags,flag,coatOfArms,maps,languages,currencies,timezones,continents,borders,independent,landlocked,car,latlng';
+const FIELDS = 'name,cca3,cca2,capital,region,subregion,population,area,flags,maps,languages,currencies,timezones,continents,borders,independent,landlocked,car,latlng,idd,unMember';
 const number = (value) => new Intl.NumberFormat('en-US').format(value || 0);
 const compact = (value) => new Intl.NumberFormat('en-US', { notation: 'compact', maximumFractionDigits: 1 }).format(value || 0);
 const first = (value) => Array.isArray(value) ? value[0] : value;
@@ -78,6 +78,7 @@ function App() {
   const [dark, setDark] = useState(() => localStorage.getItem('country-theme') !== 'light');
   const [favorites, setFavorites] = useState(() => JSON.parse(localStorage.getItem('country-favorites') || '[]'));
   const [showFavorites, setShowFavorites] = useState(false);
+  const searchInput = useRef(null);
 
   async function loadCountries() {
     setLoading(true); setError('');
@@ -92,6 +93,16 @@ function App() {
   }
 
   useEffect(() => { loadCountries(); }, []);
+  useEffect(() => {
+    const handleShortcut = (event) => {
+      if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === 'k') {
+        event.preventDefault();
+        searchInput.current?.focus();
+      }
+    };
+    window.addEventListener('keydown', handleShortcut);
+    return () => window.removeEventListener('keydown', handleShortcut);
+  }, []);
   useEffect(() => { document.documentElement.dataset.theme = dark ? 'dark' : 'light'; localStorage.setItem('country-theme', dark ? 'dark' : 'light'); }, [dark]);
   useEffect(() => { localStorage.setItem('country-favorites', JSON.stringify(favorites)); }, [favorites]);
 
@@ -119,7 +130,7 @@ function App() {
       <section className="hero-section"><div className="hero-copy"><span className="eyebrow"><span className="eyebrow-line"/> THE WORLD, IN YOUR HANDS</span><h1>Explore the<br/><em>extraordinary.</em></h1><p className="hero-description">A window into every nation. Discover the people, places and details that make our world remarkable.</p><a className="hero-link" href="#explore">Start exploring <Icon name="arrow"/></a></div><div className="hero-art"><div className="orbit orbit-one"/><div className="orbit orbit-two"/><div className="globe-visual"><div className="globe-grid"/><span className="globe-dot dot-one"/><span className="globe-dot dot-two"/><span className="globe-dot dot-three"/></div><span className="orbit-label label-top">EARTH · 01</span><span className="orbit-label label-bottom">ONE CONNECTED WORLD</span></div><div className="hero-index">01 <span>/ 06 CONTINENTS</span></div></section>
       <section className="stats-section" aria-label="World at a glance"><div className="section-kicker">A WORLD OF DISCOVERY <span>— LIVE SNAPSHOT</span></div><div className="stats-grid"><StatCard label="Countries & territories" value={loading ? '—' : number(countries.length)} note="Across our planet" icon="globe"/><StatCard label="World population" value={loading ? '—' : compact(totalPopulation)} note="People and counting" icon="users"/><StatCard label="Combined land area" value={loading ? '—' : `${compact(landArea)} km²`} note="Square kilometres" icon="ruler"/><StatCard label="Regions represented" value={loading ? '—' : number(regions.length - 1)} note="Global regions" icon="chart"/></div></section>
       <section className="explore-section" id="explore"><div className="section-heading"><div><span className="eyebrow">THE COUNTRY DIRECTORY</span><h2>Find your <em>place.</em></h2></div><p>From familiar horizons to faraway corners, find the facts behind every flag.</p></div>
-        <div className="toolbar"><div className="search-box"><Icon name="search"/><input value={search} onChange={e => setSearch(e.target.value)} placeholder="Search countries, capitals, codes..." aria-label="Search countries"/><kbd>⌘ K</kbd></div><div className="toolbar-filters"><select value={region} onChange={e => setRegion(e.target.value)} aria-label="Filter by region">{regions.map(item => <option key={item}>{item}</option>)}</select><select value={sort} onChange={e => setSort(e.target.value)} aria-label="Sort countries"><option value="name">Name A–Z</option><option value="population">Population ↓</option><option value="area">Area ↓</option></select><button className={showFavorites ? 'saved-filter selected' : 'saved-filter'} onClick={() => setShowFavorites(v => !v)}>♡ Saved <span>{favorites.length}</span></button></div></div>
+        <div className="toolbar"><div className="search-box"><Icon name="search"/><input ref={searchInput} value={search} onChange={e => setSearch(e.target.value)} placeholder="Search countries, capitals, codes..." aria-label="Search countries"/><kbd>⌘ K</kbd></div><div className="toolbar-filters"><select value={region} onChange={e => setRegion(e.target.value)} aria-label="Filter by region">{regions.map(item => <option key={item}>{item}</option>)}</select><select value={sort} onChange={e => setSort(e.target.value)} aria-label="Sort countries"><option value="name">Name A–Z</option><option value="population">Population ↓</option><option value="area">Area ↓</option></select><button className={showFavorites ? 'saved-filter selected' : 'saved-filter'} onClick={() => setShowFavorites(v => !v)}>♡ Saved <span>{favorites.length}</span></button></div></div>
         <div className="results-line"><span>{loading ? 'Gathering country data…' : <><b>{number(filtered.length)}</b> countries found</>}</span><span>SELECT A COUNTRY TO DISCOVER MORE ↗</span></div>
         {error && <div className="error-panel"><p>{error}</p><button onClick={loadCountries}><Icon name="refresh"/> Try again</button></div>}
         {loading && <div className="loading-grid">{Array.from({length:8},(_,i)=><div className="skeleton-card" key={i}/>)}</div>}
