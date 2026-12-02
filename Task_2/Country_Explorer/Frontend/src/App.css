@@ -130,7 +130,7 @@
   .insights-section { @apply pt-[22px]; }
   .insight-layout { @apply grid grid-cols-[1.25fr_.75fr] gap-[13px]; }
   .insight-card {
-    @apply rounded-[10px] border border-line p-[22px] bgcolor-panel;
+    @apply rounded-[10px] border border-line bg-panel p-[22px];
     background: color-mix(in srgb, var(--panel) 88%, transparent);
     box-shadow: 0 8px 24px rgba(30, 50, 80, .035);
   }
@@ -185,7 +185,7 @@
   .section-mini-title { @apply mb-[13px] mt-[22px] text-[17px]; }
   .detail-grid { @apply grid grid-cols-3 gap-x-[14px] gap-y-[17px]; }
   .detail-item { @apply grid min-w-0 gap-1.5; }
-  .detail-item strong { @apply overflow-wrap-anywhere text-[11px] font-medium leading-[1.5]; }
+  .detail-item strong { @apply text-[11px] font-medium leading-[1.5]; overflow-wrap: anywhere; }
   .detail-bottom { @apply mt-[22px] flex items-center justify-between gap-5 border-t border-line pt-[18px]; }
   .detail-label { @apply mb-[9px] block text-muted; }
   .border-list { @apply flex flex-wrap gap-1.5; }
