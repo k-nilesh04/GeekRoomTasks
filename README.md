@@ -4,12 +4,12 @@ A collection of projects completed for the GeekRoom tasks.
 
 ## Projects
 
-### Task 1 — Text Editor
-A simple browser-based text editor for writing and editing content.
+### Task 1 — VS Code Page/Editor
+A simple browser-based text editor for writing and editing content ui only.
 
-[View Task 1](./Task_1/)
+[project1_vs_code](https://geekroom-task1.vercel.app/)
 
 ### Task 2 — Country Explorer
 A country directory where you can search, filter, and explore country information.
 
-[View Task 2](./Task_2/Country_Explorer/Frontend/)
+[project2_country_explorer](https://country-explorer-nine-delta.vercel.app/)
