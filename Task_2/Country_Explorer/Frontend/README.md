@@ -1,65 +1,62 @@
-# Atlas World — Country Explorer
+# Country Explorer
 
-A responsive country intelligence dashboard built with React and Vite. Browse countries, search by name or capital, filter by region, explore global statistics, save favourites, and open detailed country profiles.
+A simple React app for browsing countries around the world. Search for a country, filter the list by region, sort the results, and open a country to see more information.
 
-## Features
+## What you can do
 
-- Live country data from the authenticated [REST Countries Countries API v5](https://restcountries.com/docs/countries)
-- Paginated loading of the full country directory (100 records per request on the free plan)
-- Search by country, official name, capital, region, or ISO code
-- Region filters and sorting by name, population, or area
-- Country profile with population, area, density, currencies, languages, time zones, calling codes, borders, UN membership, and Google Maps link
-- Save favourite countries in local storage
-- World statistics and regional distribution visualization
-- Dark/light theme, responsive layout, loading and error states
-- Frontend-only — no Express server or backend required
+- Browse country names and flags
+- Search by country name, capital, or country code
+- Filter countries by region
+- Sort by name, population, or area
+- View details such as population, area, currency, languages, and time zones
+- Save countries to your favourites
+- Switch between light and dark themes
 
-## Run locally
+Country information comes from the [REST Countries API](https://restcountries.com/).
 
-1. Create an API key from your REST Countries account.
-2. Copy `.env.example` to `.env` in this folder.
-3. Add your key to `.env`:
+## Run the project locally
 
-```env
-VITE_REST_COUNTRIES_API_KEY=your_new_api_key
-```
+You’ll need Node.js and an API key from REST Countries.
 
-4. In your REST Countries API key settings, add the hostnames that will run this frontend to its allowed browser origins (for example `localhost` for development and your deployed hostname).
-5. Start the app:
+1. Open a terminal in the Frontend folder.
+2. Install the dependencies:
 
-```bash
-npm install
-npm run dev
-```
+   \`\`\`bash
+   npm install
+   \`\`\`
 
-Build and preview:
+3. Copy the .env.example file and rename the copy to .env.
+4. Add your API key to the .env file:
 
-```bash
+   \`\`\`env
+   VITE_REST_COUNTRIES_API_KEY=your_api_key
+   \`\`\`
+
+5. Start the development server:
+
+   \`\`\`bash
+   npm run dev
+   \`\`\`
+
+Open the local URL shown in your terminal.
+
+## Build for production
+
+\`\`\`bash
 npm run build
 npm run preview
-```
+\`\`\`
 
-## API integration
+## API key setup
 
-The app calls `https://api.restcountries.com/countries/v5` directly from the browser using an `Authorization: Bearer` header. It requests 100 records at a time using `limit` and `offset`, and continues while `data.meta.more` is true. The app reads the `data.objects` array and normalizes v5 fields for its React components.
+The app requests data directly from the browser. Vite includes variables that start with VITE_ in the frontend build, so this API key should not be treated as a secret.
 
-**Important:** Vite embeds `VITE_*` variables in the browser bundle. This frontend-only design does not keep the API key secret. Restrict the key to your app's allowed browser origins and revoke/replace any key that has been committed or exposed. Do not commit your local `.env` file.
+In your REST Countries API settings, allow the origins you use, such as localhost for development and your deployed website address. Do not commit your .env file or share your key publicly. If a key has been exposed, revoke it and create a new one.
 
-## Tech stack
+## Built with
 
-React · Vite · JavaScript · CSS · REST Countries API v5
-
-## Project structure
-
-```
-Country_Explorer/
-└── Frontend/
-    ├── .env.example
-    ├── index.html
-    ├── package.json
-    └── src/
-        ├── App.jsx
-        ├── App.css
-        ├── index.css
-        └── main.jsx
-```
+- React
+- Vite
+- JavaScript
+- CSS
+- REST Countries API v5
