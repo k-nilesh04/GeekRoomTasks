@@ -1,16 +1,55 @@
-# React + Vite
+# Atlas World — Country Explorer
 
-This template provides a minimal setup to get React working in Vite with HMR and some Oxlint rules.
+A responsive country intelligence dashboard built with React and Vite. Browse countries, search by name or capital, filter by region, compare global context, save favourites, and open detailed country profiles.
 
-Currently, two official plugins are available:
+## Features
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+- Live country data from the public [REST Countries API](https://restcountries.com/)
+- Search by country, official name, capital, region, or ISO code
+- Region filters and sorting by name, population, or area
+- Country profile modal with population, area, density, currencies, languages, time zones, calling codes, borders, and map link
+- Save favourite countries in local storage
+- World statistics and regional distribution chart
+- Dark/light theme, responsive layout, loading and error states
+- Frontend-only — no backend, API key, or environment variables required
 
-## React Compiler
+## Run locally
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+```bash
+cd Frontend
+npm install
+npm run dev
+```
 
-## Expanding the Oxlint configuration
+Create a production build:
 
-If you are developing a production application, we recommend using TypeScript with type-aware lint rules enabled. Check out the [TS template](https://github.com/vitejs/vite/tree/main/packages/create-vite/template-react-ts) for information on how to integrate TypeScript and Oxlint's TypeScript related rules in your project.
+```bash
+npm run build
+npm run preview
+```
+
+## API
+
+The app fetches country data directly from:
+
+`https://restcountries.com/v3.1/all?fields=name,cca3,cca2,capital,region,subregion,population,area,flags,flag,coatOfArms,maps,languages,currencies,timezones,continents,borders,independent,landlocked,car,latlng`
+
+No API key is necessary for the public REST Countries v3.1 endpoints used here.
+
+## Tech stack
+
+React · Vite · JavaScript · CSS · REST Countries API
+
+## Project structure
+
+```
+Country_Explorer/
+└── Frontend/
+    ├── index.html
+    ├── package.json
+    └── src/
+        ├── App.jsx
+        ├── App.css
+        ├── index.css
+        └── main.jsx
+```
